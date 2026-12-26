@@ -1,3 +1,5 @@
+> **Legacy.** This guide is for the first version of the project, a Streamlit app (`app.py`). The site people see now is static and needs none of these steps: see the [README](README.md).
+
 # 🚀 Deployment Guide: Streamlit Community Cloud
 
 Follow these steps to get your **Deni Avdija Analytics Dashboard** online!
