@@ -1,0 +1,7 @@
+# what the tests need (the site itself needs nothing)
+pytest
+pandas
+numpy
+pyarrow
+requests
+nba_api

@@ -29,40 +29,13 @@ from requests.exceptions import RequestException
 import sys
 import unicodedata
 
+from seasons import add_season, get_current_season, infer_season, season_key, season_start_date
+
+
 def normalize_name(name):
     """Normalize name to remove accents (e.g., Dončić -> Doncic)."""
     if not isinstance(name, str): return ""
     return unicodedata.normalize('NFKD', name).encode('ASCII', 'ignore').decode('utf-8')
-
-
-# -----------------------------
-# Dynamic NBA season helpers
-# -----------------------------
-def get_current_season(today=None) -> str:
-    """Return the current NBA season label (e.g. '2025-26').
-
-    The NBA season tips off in October, so Oct-Dec belongs to year/(year+1)
-    and Jan-Sep belongs to (year-1)/year. This means the label auto-advances
-    to '2026-27' once October 2026 arrives — no code changes needed."""
-    d = today or datetime.now()
-    start = d.year if d.month >= 10 else d.year - 1
-    return f"{start}-{str(start + 1)[-2:]}"
-
-
-def add_season(season: str, n: int) -> str:
-    """Shift a season label by n years. add_season('2025-26', -1) -> '2024-25'."""
-    start = int(season[:4]) + n
-    return f"{start}-{str(start + 1)[-2:]}"
-
-
-def season_key(season: str) -> str:
-    """Pickle-key form of a season label. '2025-26' -> '2025_26'."""
-    return season.replace("-", "_")
-
-
-def season_start_date(season: str) -> datetime:
-    """Approx regular-season start (Oct 1 of the starting year) — a safe lower bound."""
-    return datetime(int(season[:4]), 10, 1)
 
 
 # Season configuration (auto-rolls each year; no manual edits for 2026-27, 2027-28, ...)
@@ -149,6 +122,13 @@ ALL_STAR_NAMES = [
 ]
 
 OUTPUT_FILE = "nba_data.pkl"
+
+
+def keep_last_good(new, old, new_season: str, old_season):
+    """(table, its season): the new table, or the last good one when a fetch came back empty."""
+    if is_valid_df(new):
+        return new, new_season
+    return old, (old_season if is_valid_df(old) else None)
 
 
 def is_valid_df(df) -> bool:
@@ -948,6 +928,12 @@ def smart_update(force_refresh=False, player_key=None):
 
     has_valid_race = is_valid_df(allstar_stats_26) and not allstar_stats_26.empty
 
+    # Which season each league table is from. A failed fetch keeps the old table, so the label
+    # has to stay with the table and not follow the calendar.
+    data_seasons = dict(existing_data.get("data_seasons") or {})
+    if has_valid_race and not data_seasons.get("race"):
+        data_seasons["race"] = infer_season(allstar_stats_26["GP"], CURRENT_SEASON)
+
     if should_update or not has_valid_race:
         if not has_valid_race:
             print("   ⚠️  Missing All-Star Race data. Fetching...")
@@ -956,8 +942,11 @@ def smart_update(force_refresh=False, player_key=None):
 
         new_race = fetch_allstar_stats(CURRENT_SEASON)
         if is_valid_df(new_race):
+             # Usage and true shooting cached for another season must not be reused for this one.
+             cached = allstar_detailed_26 if data_seasons.get("race") == CURRENT_SEASON else None
              allstar_stats_26 = new_race
-             allstar_detailed_26 = fetch_allstar_detailed_stats(CURRENT_SEASON, existing_df=allstar_detailed_26)
+             allstar_detailed_26 = fetch_allstar_detailed_stats(CURRENT_SEASON, existing_df=cached)
+             data_seasons["race"] = CURRENT_SEASON
         else:
              print("   ⚠️  Race fetch failed (maybe season too early?). Keeping old data.")
     else:
@@ -966,10 +955,13 @@ def smart_update(force_refresh=False, player_key=None):
     # 6. League FT Stats
     print("\n📊 Checking League FT Stats...")
     league_ft = existing_data.get("league_ft_stats", pd.DataFrame())
+    if is_valid_df(league_ft) and not data_seasons.get("league_ft"):
+        data_seasons["league_ft"] = infer_season(league_ft["GP"], CURRENT_SEASON)
     if should_update:
         new_league_ft = fetch_league_ft_stats(CURRENT_SEASON)
         if is_valid_df(new_league_ft):
             league_ft = new_league_ft
+            data_seasons["league_ft"] = CURRENT_SEASON
         elif is_valid_df(league_ft):
              print("   ⚠️  League FT fetch failed, using old cache.")
         else:
@@ -977,21 +969,13 @@ def smart_update(force_refresh=False, player_key=None):
 
     # 7. League Trends Data
     print("\n📈 Fetching League Trends Data...")
-    drives_df = existing_data.get("drives_data", pd.DataFrame())
-    misc_df = existing_data.get("misc_stats", pd.DataFrame())
-    passing_df = existing_data.get("passing_data", pd.DataFrame())
-    heliocentric_df = existing_data.get("heliocentric_data", pd.DataFrame())
-
-    if should_update:
-        drives_df = fetch_drives_data(CURRENT_SEASON)
-        misc_df = fetch_misc_stats(CURRENT_SEASON)
-        passing_df = fetch_passing_data(CURRENT_SEASON)
-        heliocentric_df = fetch_team_star_dependence(CURRENT_SEASON)
-    else:
-        if drives_df.empty: drives_df = fetch_drives_data(CURRENT_SEASON)
-        if misc_df.empty: misc_df = fetch_misc_stats(CURRENT_SEASON)
-        if passing_df.empty: passing_df = fetch_passing_data(CURRENT_SEASON)
-        if heliocentric_df.empty: heliocentric_df = fetch_team_star_dependence(CURRENT_SEASON)
+    trends = {}
+    for key, fetch in (("drives_data", fetch_drives_data), ("misc_stats", fetch_misc_stats),
+                       ("passing_data", fetch_passing_data), ("heliocentric_data", fetch_team_star_dependence)):
+        old = existing_data.get(key, pd.DataFrame())
+        new = fetch(CURRENT_SEASON) if should_update or not is_valid_df(old) else None
+        # In September 2026 a failed run wrote empty tables over the finished 2025-26 ones.
+        trends[key], data_seasons[key] = keep_last_good(new, old, CURRENT_SEASON, data_seasons.get(key))
 
     # 8. Save
     data_dict = {
@@ -1001,10 +985,8 @@ def smart_update(force_refresh=False, player_key=None):
         "allstar_stats_26": allstar_stats_26,
         "allstar_detailed_26": allstar_detailed_26,
         "league_ft_stats": league_ft,
-        "drives_data": drives_df,
-        "misc_stats": misc_df,
-        "passing_data": passing_df,
-        "heliocentric_data": heliocentric_df,
+        **trends,
+        "data_seasons": data_seasons,
         "fetched_at": datetime.now().isoformat(),
     }
 

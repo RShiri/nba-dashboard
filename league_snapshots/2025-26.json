@@ -1,0 +1,372 @@
+{
+ "season": "2025-26",
+ "source": "stats.nba.com through nba_api, fetched 2026-09-04 (after the season ended); restored from commit cc4888e",
+ "heliocentric": [
+  {
+   "TEAM_NAME": "Denver Nuggets",
+   "TEAM_PPG": 122.1,
+   "STAR_NAME": "Nikola Jokić",
+   "STAR_OUTPUT": 52.31
+  },
+  {
+   "TEAM_NAME": "Miami Heat",
+   "TEAM_PPG": 120.9,
+   "STAR_NAME": "Tyler Herro",
+   "STAR_OUTPUT": 29.93
+  },
+  {
+   "TEAM_NAME": "San Antonio Spurs",
+   "TEAM_PPG": 119.8,
+   "STAR_NAME": "Stephon Castle",
+   "STAR_OUTPUT": 33.72
+  },
+  {
+   "TEAM_NAME": "Cleveland Cavaliers",
+   "TEAM_PPG": 119.5,
+   "STAR_NAME": "James Harden",
+   "STAR_OUTPUT": 42.0
+  },
+  {
+   "TEAM_NAME": "Oklahoma City Thunder",
+   "TEAM_PPG": 119.0,
+   "STAR_NAME": "Shai Gilgeous-Alexander",
+   "STAR_OUTPUT": 46.28
+  },
+  {
+   "TEAM_NAME": "Atlanta Hawks",
+   "TEAM_PPG": 118.5,
+   "STAR_NAME": "Jalen Johnson",
+   "STAR_OUTPUT": 40.67
+  },
+  {
+   "TEAM_NAME": "Minnesota Timberwolves",
+   "TEAM_PPG": 118.0,
+   "STAR_NAME": "Anthony Edwards",
+   "STAR_OUTPUT": 37.31
+  },
+  {
+   "TEAM_NAME": "Detroit Pistons",
+   "TEAM_PPG": 117.8,
+   "STAR_NAME": "Cade Cunningham",
+   "STAR_OUTPUT": 46.67
+  },
+  {
+   "TEAM_NAME": "Utah Jazz",
+   "TEAM_PPG": 117.6,
+   "STAR_NAME": "Keyonte George",
+   "STAR_OUTPUT": 37.63
+  },
+  {
+   "TEAM_NAME": "New York Knicks",
+   "TEAM_PPG": 116.5,
+   "STAR_NAME": "Jalen Brunson",
+   "STAR_OUTPUT": 41.64
+  },
+  {
+   "TEAM_NAME": "Chicago Bulls",
+   "TEAM_PPG": 116.3,
+   "STAR_NAME": "Josh Giddey",
+   "STAR_OUTPUT": 37.93
+  },
+  {
+   "TEAM_NAME": "Los Angeles Lakers",
+   "TEAM_PPG": 116.3,
+   "STAR_NAME": "Luka Dončić",
+   "STAR_OUTPUT": 52.59
+  },
+  {
+   "TEAM_NAME": "Charlotte Hornets",
+   "TEAM_PPG": 116.0,
+   "STAR_NAME": "LaMelo Ball",
+   "STAR_OUTPUT": 36.43
+  },
+  {
+   "TEAM_NAME": "Philadelphia 76ers",
+   "TEAM_PPG": 115.9,
+   "STAR_NAME": "Tyrese Maxey",
+   "STAR_OUTPUT": 43.48
+  },
+  {
+   "TEAM_NAME": "Orlando Magic",
+   "TEAM_PPG": 115.7,
+   "STAR_NAME": "Paolo Banchero",
+   "STAR_OUTPUT": 34.16
+  },
+  {
+   "TEAM_NAME": "Portland Trail Blazers",
+   "TEAM_PPG": 115.5,
+   "STAR_NAME": "Deni Avdija",
+   "STAR_OUTPUT": 39.61
+  },
+  {
+   "TEAM_NAME": "New Orleans Pelicans",
+   "TEAM_PPG": 115.5,
+   "STAR_NAME": "Dejounte Murray",
+   "STAR_OUTPUT": 31.42
+  },
+  {
+   "TEAM_NAME": "Houston Rockets",
+   "TEAM_PPG": 115.2,
+   "STAR_NAME": "Kevin Durant",
+   "STAR_OUTPUT": 37.04
+  },
+  {
+   "TEAM_NAME": "Boston Celtics",
+   "TEAM_PPG": 114.9,
+   "STAR_NAME": "Jaylen Brown",
+   "STAR_OUTPUT": 40.43
+  },
+  {
+   "TEAM_NAME": "Memphis Grizzlies",
+   "TEAM_PPG": 114.7,
+   "STAR_NAME": "Ja Morant",
+   "STAR_OUTPUT": 38.13
+  },
+  {
+   "TEAM_NAME": "Toronto Raptors",
+   "TEAM_PPG": 114.6,
+   "STAR_NAME": "Scottie Barnes",
+   "STAR_OUTPUT": 31.67
+  },
+  {
+   "TEAM_NAME": "Golden State Warriors",
+   "TEAM_PPG": 114.6,
+   "STAR_NAME": "Stephen Curry",
+   "STAR_OUTPUT": 37.41
+  },
+  {
+   "TEAM_NAME": "Dallas Mavericks",
+   "TEAM_PPG": 114.1,
+   "STAR_NAME": "Cooper Flagg",
+   "STAR_OUTPUT": 31.35
+  },
+  {
+   "TEAM_NAME": "LA Clippers",
+   "TEAM_PPG": 113.8,
+   "STAR_NAME": "Kawhi Leonard",
+   "STAR_OUTPUT": 36.18
+  },
+  {
+   "TEAM_NAME": "Washington Wizards",
+   "TEAM_PPG": 112.9,
+   "STAR_NAME": "Trae Young",
+   "STAR_OUTPUT": 36.3
+  },
+  {
+   "TEAM_NAME": "Phoenix Suns",
+   "TEAM_PPG": 112.6,
+   "STAR_NAME": "Devin Booker",
+   "STAR_OUTPUT": 39.9
+  },
+  {
+   "TEAM_NAME": "Indiana Pacers",
+   "TEAM_PPG": 112.4,
+   "STAR_NAME": "Andrew Nembhard",
+   "STAR_OUTPUT": 34.61
+  },
+  {
+   "TEAM_NAME": "Sacramento Kings",
+   "TEAM_PPG": 111.0,
+   "STAR_NAME": "Russell Westbrook",
+   "STAR_OUTPUT": 30.61
+  },
+  {
+   "TEAM_NAME": "Milwaukee Bucks",
+   "TEAM_PPG": 110.6,
+   "STAR_NAME": "Giannis Antetokounmpo",
+   "STAR_OUTPUT": 40.02
+  },
+  {
+   "TEAM_NAME": "Brooklyn Nets",
+   "TEAM_PPG": 105.9,
+   "STAR_NAME": "Michael Porter Jr.",
+   "STAR_OUTPUT": 31.1
+  }
+ ],
+ "drives": [
+  {
+   "PLAYER_NAME": "Deni Avdija",
+   "TEAM_ABBREVIATION": "POR",
+   "DRIVES": 19.4,
+   "DRIVE_PTS": 10.1
+  },
+  {
+   "PLAYER_NAME": "Jaylen Brown",
+   "TEAM_ABBREVIATION": "BOS",
+   "DRIVES": 19.1,
+   "DRIVE_PTS": 13.2
+  },
+  {
+   "PLAYER_NAME": "Shai Gilgeous-Alexander",
+   "TEAM_ABBREVIATION": "OKC",
+   "DRIVES": 18.8,
+   "DRIVE_PTS": 14.0
+  },
+  {
+   "PLAYER_NAME": "Kevin Porter Jr.",
+   "TEAM_ABBREVIATION": "MIL",
+   "DRIVES": 16.7,
+   "DRIVE_PTS": 8.3
+  },
+  {
+   "PLAYER_NAME": "Ja Morant",
+   "TEAM_ABBREVIATION": "MEM",
+   "DRIVES": 15.7,
+   "DRIVE_PTS": 9.7
+  },
+  {
+   "PLAYER_NAME": "Devin Booker",
+   "TEAM_ABBREVIATION": "PHX",
+   "DRIVES": 15.7,
+   "DRIVE_PTS": 9.8
+  },
+  {
+   "PLAYER_NAME": "Cade Cunningham",
+   "TEAM_ABBREVIATION": "DET",
+   "DRIVES": 15.5,
+   "DRIVE_PTS": 9.6
+  },
+  {
+   "PLAYER_NAME": "Josh Giddey",
+   "TEAM_ABBREVIATION": "CHI",
+   "DRIVES": 15.2,
+   "DRIVE_PTS": 6.7
+  },
+  {
+   "PLAYER_NAME": "Jalen Brunson",
+   "TEAM_ABBREVIATION": "NYK",
+   "DRIVES": 14.8,
+   "DRIVE_PTS": 10.7
+  },
+  {
+   "PLAYER_NAME": "Donovan Mitchell",
+   "TEAM_ABBREVIATION": "CLE",
+   "DRIVES": 14.1,
+   "DRIVE_PTS": 10.1
+  }
+ ],
+ "misc": [
+  {
+   "PLAYER_NAME": "Luka Dončić",
+   "TEAM_ABBREVIATION": "LAL",
+   "PFD": 464
+  },
+  {
+   "PLAYER_NAME": "Jaylen Brown",
+   "TEAM_ABBREVIATION": "BOS",
+   "PFD": 447
+  },
+  {
+   "PLAYER_NAME": "Nikola Jokić",
+   "TEAM_ABBREVIATION": "DEN",
+   "PFD": 433
+  },
+  {
+   "PLAYER_NAME": "Deni Avdija",
+   "TEAM_ABBREVIATION": "POR",
+   "PFD": 433
+  },
+  {
+   "PLAYER_NAME": "Devin Booker",
+   "TEAM_ABBREVIATION": "PHX",
+   "PFD": 430
+  },
+  {
+   "PLAYER_NAME": "Shai Gilgeous-Alexander",
+   "TEAM_ABBREVIATION": "OKC",
+   "PFD": 415
+  },
+  {
+   "PLAYER_NAME": "Victor Wembanyama",
+   "TEAM_ABBREVIATION": "SAS",
+   "PFD": 401
+  },
+  {
+   "PLAYER_NAME": "Paolo Banchero",
+   "TEAM_ABBREVIATION": "ORL",
+   "PFD": 393
+  },
+  {
+   "PLAYER_NAME": "Jalen Brunson",
+   "TEAM_ABBREVIATION": "NYK",
+   "PFD": 379
+  },
+  {
+   "PLAYER_NAME": "Kevin Durant",
+   "TEAM_ABBREVIATION": "HOU",
+   "PFD": 373
+  }
+ ],
+ "passing": [
+  {
+   "PLAYER_NAME": "Nikola Jokić",
+   "TEAM_ABBREVIATION": "DEN",
+   "AST": 697,
+   "AST_PTS_CREATED": 1830,
+   "AST_3P": 436
+  },
+  {
+   "PLAYER_NAME": "Cade Cunningham",
+   "TEAM_ABBREVIATION": "DET",
+   "AST": 634,
+   "AST_PTS_CREATED": 1623,
+   "AST_3P": 355
+  },
+  {
+   "PLAYER_NAME": "Jalen Johnson",
+   "TEAM_ABBREVIATION": "ATL",
+   "AST": 566,
+   "AST_PTS_CREATED": 1478,
+   "AST_3P": 346
+  },
+  {
+   "PLAYER_NAME": "Jamal Murray",
+   "TEAM_ABBREVIATION": "DEN",
+   "AST": 535,
+   "AST_PTS_CREATED": 1400,
+   "AST_3P": 330
+  },
+  {
+   "PLAYER_NAME": "Stephon Castle",
+   "TEAM_ABBREVIATION": "SAS",
+   "AST": 502,
+   "AST_PTS_CREATED": 1333,
+   "AST_3P": 329
+  },
+  {
+   "PLAYER_NAME": "LaMelo Ball",
+   "TEAM_ABBREVIATION": "CHA",
+   "AST": 514,
+   "AST_PTS_CREATED": 1354,
+   "AST_3P": 326
+  },
+  {
+   "PLAYER_NAME": "De'Aaron Fox",
+   "TEAM_ABBREVIATION": "SAS",
+   "AST": 445,
+   "AST_PTS_CREATED": 1207,
+   "AST_3P": 317
+  },
+  {
+   "PLAYER_NAME": "Davion Mitchell",
+   "TEAM_ABBREVIATION": "MIA",
+   "AST": 453,
+   "AST_PTS_CREATED": 1220,
+   "AST_3P": 314
+  },
+  {
+   "PLAYER_NAME": "James Harden",
+   "TEAM_ABBREVIATION": "CLE",
+   "AST": 557,
+   "AST_PTS_CREATED": 1424,
+   "AST_3P": 310
+  },
+  {
+   "PLAYER_NAME": "Tyrese Maxey",
+   "TEAM_ABBREVIATION": "PHI",
+   "AST": 461,
+   "AST_PTS_CREATED": 1223,
+   "AST_3P": 301
+  }
+ ]
+}

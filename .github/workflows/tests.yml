@@ -1,0 +1,30 @@
+# Tests for the data pipeline and for the JSON the site reads. Never calls the NBA or ESPN.
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Season logic, builder and published data
+        run: python -m pytest -q
+      - name: The stored data still builds
+        run: |
+          python build_data.py
+          python -m pytest -q tests/test_published_data.py
+      - name: JavaScript parses
+        run: node --check nba_dashboard/app.js && node --check nba_dashboard/i18n.js

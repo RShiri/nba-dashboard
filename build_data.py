@@ -19,9 +19,12 @@ import pandas as pd
 from nba_api.stats.static import players as nba_players
 
 import fetch_data
+from seasons import infer_season
 
 DATA_FILE = Path(__file__).parent / "nba_data.pkl"
 OUT_DIR = Path(__file__).parent / "nba_dashboard" / "data"
+# Finished-season league tables kept in the repo, for when the live feed has nothing.
+SNAPSHOT_DIR = Path(__file__).parent / "league_snapshots"
 
 
 def headshot_url(player_id) -> str:
@@ -150,6 +153,71 @@ def patch_current_season(career: pd.DataFrame, logs: pd.DataFrame, current_seaso
 
 
 # -----------------------------
+# League-wide tables, each with the season it is really from
+# -----------------------------
+TRENDS = {  # key in the JSON: (key in the pickle, column to rank by, rows kept)
+    "heliocentric": ("heliocentric_data", "TEAM_PPG", None),
+    "drives": ("drives_data", "DRIVES", 10),
+    "misc": ("misc_stats", "PFD", 10),
+    "passing": ("passing_data", "AST_3P", 10),
+}
+
+
+def latest_snapshot() -> dict:
+    files = sorted(SNAPSHOT_DIR.glob("*.json"))
+    return json.loads(files[-1].read_text(encoding="utf-8")) if files else {}
+
+
+def build_trends(data: dict, seasons: dict, current_season: str) -> dict:
+    """The four league tables. All of them come from one season: the live one if every table
+    is there, or else the last finished season in league_snapshots/."""
+    live = {}
+    for name, (key, rank, top) in TRENDS.items():
+        df = data.get(key, pd.DataFrame())
+        if df is None or df.empty or rank not in df.columns:
+            continue
+        df = df.sort_values(rank, ascending=False)
+        live[name] = clean_records(df.head(top) if top else df)
+    found = {seasons.get(TRENDS[n][0]) or current_season for n in live}
+    if len(live) == len(TRENDS) and len(found) == 1:
+        return {"season": found.pop(), **live}
+    snap = latest_snapshot()
+    if snap:
+        return {"season": snap["season"], **{n: snap.get(n, []) for n in TRENDS}}
+    return {"season": None, **{n: live.get(n, []) for n in TRENDS}}
+
+
+def build_shared(data: dict, headshots: dict, current_season: str, benchmark_season: str, today=None) -> dict:
+    empty = pd.DataFrame()
+    seasons = data.get("data_seasons") or {}
+    race, league_ft = data.get("allstar_stats_26", empty), data.get("league_ft_stats", empty)
+
+    def season_of(key: str, df: pd.DataFrame) -> str:
+        if seasons.get(key):
+            return seasons[key]
+        return infer_season(df["GP"], current_season, today) if "GP" in df.columns else current_season
+
+    return {
+        "allstar_bench": {
+            "season": benchmark_season,
+            "stats": clean_records(data.get("allstar_stats", empty)),
+            "detailed": clean_records(data.get("allstar_detailed_stats", empty)),
+        },
+        "allstar_race": {
+            "season": season_of("race", race),
+            "stats": clean_records(race),
+            "detailed": clean_records(data.get("allstar_detailed_26", empty)),
+        },
+        "league_ft": {
+            "season": season_of("league_ft", league_ft),
+            "leaders": [] if league_ft.empty else clean_records(league_ft.sort_values("FTM", ascending=False).head(20)),
+        },
+        "league_trends": build_trends(data, seasons, current_season),
+        "headshots": headshots,
+    }
+
+
+# -----------------------------
 # Main export
 # -----------------------------
 def resolve_headshots(names: list) -> dict:
@@ -233,30 +301,7 @@ def build():
         + [m["name"] for m in meta_players]
     ))
     headshots = resolve_headshots(allstar_names)
-
-    shared = {
-        "allstar_bench": {
-            "season": benchmark_season,
-            "stats": clean_records(data.get("allstar_stats", pd.DataFrame())),
-            "detailed": clean_records(data.get("allstar_detailed_stats", pd.DataFrame())),
-        },
-        "allstar_race": {
-            "season": current_season,
-            "stats": clean_records(data.get("allstar_stats_26", pd.DataFrame())),
-            "detailed": clean_records(data.get("allstar_detailed_26", pd.DataFrame())),
-        },
-        "league_ft": {
-            "season": current_season,
-            "leaders": clean_records(data.get("league_ft_stats", pd.DataFrame()).sort_values("FTM", ascending=False).head(20)) if not data.get("league_ft_stats", pd.DataFrame()).empty else [],
-        },
-        "league_trends": {
-            "heliocentric": clean_records(data.get("heliocentric_data", pd.DataFrame()).sort_values("TEAM_PPG", ascending=False)) if not data.get("heliocentric_data", pd.DataFrame()).empty else [],
-            "drives": clean_records(data.get("drives_data", pd.DataFrame()).sort_values("DRIVES", ascending=False).head(10)) if not data.get("drives_data", pd.DataFrame()).empty else [],
-            "misc": clean_records(data.get("misc_stats", pd.DataFrame()).sort_values("PFD", ascending=False).head(10)) if not data.get("misc_stats", pd.DataFrame()).empty and "PFD" in data.get("misc_stats", pd.DataFrame()).columns else [],
-            "passing": clean_records(data.get("passing_data", pd.DataFrame()).sort_values("AST_3P", ascending=False).head(10)) if not data.get("passing_data", pd.DataFrame()).empty else [],
-        },
-        "headshots": headshots,
-    }
+    shared = build_shared(data, headshots, current_season, benchmark_season)
     with open(OUT_DIR / "shared.json", "w") as f:
         json.dump(shared, f)
     print(f"wrote shared.json ({len(shared['allstar_bench']['stats'])} bench all-stars, {len(headshots)} headshots)")
