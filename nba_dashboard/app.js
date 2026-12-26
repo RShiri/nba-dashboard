@@ -17,6 +17,7 @@ const state = {
   shotCompare: false,
   shotView: "chart",
   deepTab: "bench",
+  paceStat: "PTS",
 };
 
 // -----------------------------
@@ -113,7 +114,15 @@ function plotConfig(name) {
     toImageButtonOptions: { format: "png", filename: name || "israeli_nba_chart", height: 1000, width: 1400, scale: 2 },
   };
 }
+// Plotly is 4.5 MB and loads on its own (async), so the page and its numbers do not wait for it.
+function withPlotly(draw) {
+  if (window.Plotly) return draw();
+  document.getElementById("plotly-js").addEventListener("load", draw, { once: true });
+}
 function plot(containerId, traces, layout, config) {
+  return withPlotly(() => document.getElementById(containerId) && drawPlot(containerId, traces, layout, config));
+}
+function drawPlot(containerId, traces, layout, config) {
   const lay = baseLayout(layout);
   // phones: a side legend would squeeze the plot, so stack it under the chart
   const div = document.getElementById(containerId);
@@ -122,12 +131,15 @@ function plot(containerId, traces, layout, config) {
   }
   return Plotly.newPlot(containerId, traces, lay, Object.assign(plotConfig(`${state.playerKey}_${containerId}`), config || {}));
 }
+function purgePlots(scope) {
+  scope.querySelectorAll(".js-plotly-plot").forEach(d => window.Plotly.purge(d));
+}
 function chartBlock(id, title, opts) {
   opts = opts || {};
   const cls = opts.cls || "plot";
   const style = opts.height ? `style="height:${opts.height}px"` : "";
   return `<div class="chart-block">${title ? `<h3>${title}</h3>` : ""}${opts.note ? `<p class="section-note">${opts.note}</p>` : ""}
-    <div class="chart-panel bracket"><div class="${cls}" id="${id}" ${style}></div></div></div>`;
+    <div class="chart-panel bracket"><div class="${cls}" id="${id}" ${style} role="group" aria-label="${(opts.label || title || "").replace(/<[^>]*>/g, "").replace(/"/g, "&quot;")}"></div></div></div>`;
 }
 
 // -----------------------------
@@ -140,7 +152,20 @@ async function loadJSON(path) {
 }
 async function loadPlayer(key) {
   state.playerData = await loadJSON(`data/${key}.json`);
+  fillTrueShooting(state.playerData);
   state.playerKey = key;
+}
+// The advanced feed has no row for a running season it could not fetch. True shooting needs
+// only the box scores, so it is worked out from the game logs; usage rate cannot be.
+function trueShooting(logs) {
+  const tries = sum(logs, "FGA") + 0.44 * sum(logs, "FTA");
+  return tries ? sum(logs, "PTS") / (2 * tries) : null;
+}
+function fillTrueShooting(p) {
+  (p.career || []).forEach(row => {
+    const logs = (p.game_logs || {})[row.SEASON_ID];
+    if (!isNum(row.TS_PCT) && logs && logs.length) row.TS_PCT = trueShooting(logs);
+  });
 }
 function readHash() {
   const [page, player] = location.hash.replace(/^#/, "").split("/");
@@ -259,13 +284,14 @@ function renderSidebarPlayer() {
     fetched = new Date(state.meta.fetched_at).toLocaleDateString(lang() === "he" ? "he-IL" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
   document.getElementById("status-block").innerHTML = `
+    <div>${t("last_game")}: <b>${lastGame(logs) || "—"}</b></div>
     <div>${t("data_updated")}: <b>${fetched}</b></div>
     <div>${t("games_tracked", { name: firstName(pname()) })}: <b class="num">${logs.length}</b></div>`;
 }
 
 function renderPage() {
   const m = main();
-  Array.from(m.querySelectorAll(".js-plotly-plot")).forEach(d => Plotly.purge(d));
+  purgePlots(m);
   m.innerHTML = "";
   const renderers = {
     dashboard: renderDashboard, career: renderCareer, league: renderLeague, raw: renderRaw,
@@ -277,6 +303,13 @@ function renderPage() {
 // -----------------------------
 // Shared bits
 // -----------------------------
+function longDate(iso) {
+  const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+  return d.toLocaleDateString(lang() === "he" ? "he-IL" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+function lastGame(logs) {
+  return logs && logs.length ? longDate(logs.map(g => g.GAME_DATE).sort().pop()) : null;
+}
 function heroHtml() {
   const p = state.playerData;
   return `
@@ -352,14 +385,15 @@ function renderDashboard() {
   if (!anyLogs) {
     m.appendChild(el(`<div class="banner info">${t("no_games_yet", { name: pname() })}</div>`));
   }
-  if (state.playerKey === "deni_avdija") {
-    m.appendChild(el(`<div class="banner">${t("deni_banner")}</div>`));
-  }
+  const ranks = leagueRanks(p.player_name);
+  if (ranks) m.appendChild(el(`<div class="banner">${ranks}</div>`));
 
   const hasKpis = renderKpiStrip(m);
   if (!hasKpis && anyLogs) {
     m.appendChild(el(`<div class="banner info">${t("no_games_season", { name: pname(), season: ltr(state.meta.current_season) })}</div>`));
   }
+
+  renderPace(m);
 
   const seasons = [state.meta.current_season, state.meta.prev_season, state.meta.prev2_season];
   seasons.forEach((season, i) => {
@@ -384,6 +418,87 @@ function renderDashboard() {
       annotations: [{ x: 0.01, xref: "paper", xanchor: "left", y: avgPts, yref: "y", yanchor: "bottom", text: t("avg_pts", { v: avgPts.toFixed(1) }), showarrow: false, font: { color: T.ink }, bgcolor: rgba(T.pitch, 0.8) }],
     });
   });
+
+  renderFreshness(m);
+}
+
+// Where the player stands in the league tables we hold, always with the season they are from.
+function leagueRanks(name) {
+  const lt = state.shared.league_trends || {}, ft = state.shared.league_ft || {};
+  const place = (rows, key) => (rows || []).slice().sort((a, b) => b[key] - a[key]).findIndex(r => r.PLAYER_NAME === name);
+  const parts = [], d = place(lt.drives, "DRIVES"), f = place(ft.leaders, "FTM");
+  if (d >= 0 && lt.season) parts.push(t("rank_drives", { n: ordinal(d + 1), v: lt.drives.find(r => r.PLAYER_NAME === name).DRIVES, season: ltr(lt.season) }));
+  if (f >= 0) parts.push(t("rank_ft", { n: ordinal(f + 1), v: ft.leaders.find(r => r.PLAYER_NAME === name).FTM, season: ltr(ft.season) }));
+  return parts.join(" ");
+}
+
+// -----------------------------
+// This season against earlier ones, at the same number of games
+// -----------------------------
+const PACE_STATS = ["PTS", "REB", "AST"];
+function runningAverage(logs, key) {
+  let total = 0;
+  return logs.slice().sort((a, b) => a.GAME_DATE.localeCompare(b.GAME_DATE)).map((g, i) => { total += g[key]; return total / (i + 1); });
+}
+function paceSentence(p, key) {
+  const logs = p.game_logs || {}, cur = logs[state.meta.current_season] || [], prev = logs[state.meta.prev_season] || [];
+  const n = cur.length, now = runningAverage(cur, key)[n - 1], stat = t("pace_" + key);
+  if (n > prev.length) return t("pace_no_prev", { n, now: fmt1(now), stat, m: prev.length, prev: ltr(state.meta.prev_season) });
+  const then = runningAverage(prev, key)[n - 1], full = mean(prev, key);
+  return t("pace_text", { n, now: fmt1(now), then: fmt1(then), full: fmt1(full), stat, prev: ltr(state.meta.prev_season) });
+}
+function renderPace(m) {
+  const p = state.playerData, logs = p.game_logs || {};
+  const seasons = [state.meta.prev2_season, state.meta.prev_season, state.meta.current_season].filter(s => (logs[s] || []).length);
+  const cur = logs[state.meta.current_season] || [], prev = logs[state.meta.prev_season] || [];
+  if (cur.length < 3 || !prev.length) return;     // nothing to compare yet
+  const box = el(`<section class="pace" aria-labelledby="pace-h"><h2 id="pace-h" class="h3">${t("pace_title")}</h2>
+    <div class="tabs" role="group" aria-label="${t("pace_pick")}">${PACE_STATS.map(k => `<button type="button" data-stat="${k}" aria-pressed="${k === state.paceStat}"><span>${t("pace_btn_" + k)}</span></button>`).join("")}</div>
+    <p class="pace-line" aria-live="polite"></p>
+    <div class="chart-panel bracket"><div class="plot" id="pace-plot" style="height:320px" role="group" aria-label="${t("pace_title")}"></div></div>
+    <p class="section-note">${t("pace_note")}</p></section>`);
+  m.appendChild(box);
+  const draw = () => {
+    const T = tokens(), key = state.paceStat, look = [{ color: T.muted, width: 1.5, dash: "dot" }, { color: T.info, width: 2 }, { color: T.accent, width: 3.5 }].slice(-seasons.length);
+    box.querySelector(".pace-line").innerHTML = paceSentence(p, key);
+    plot("pace-plot", seasons.map((s, i) => {
+      const y = runningAverage(logs[s], key);
+      return { type: "scatter", mode: "lines", name: s, x: y.map((_, k) => k + 1), y, line: look[i], hovertemplate: `${s}<br>${t("pace_game")} %{x}<br>%{y:.1f}<extra></extra>` };
+    }), {
+      xaxis: { title: { text: t("pace_x") }, showgrid: false, range: [1, Math.max(...seasons.map(s => logs[s].length))] },
+      yaxis: { title: { text: t("pace_y") }, rangemode: "normal" },
+      legend: { orientation: "h", y: 1.14, font: { color: T.muted } }, margin: { t: 40, l: 52, r: 20, b: 48 },
+      shapes: [{ type: "line", x0: cur.length, x1: cur.length, y0: 0, y1: 1, yref: "paper", line: { color: T.lineStrong, width: 1, dash: "dash" } }],
+    });
+  };
+  box.querySelectorAll("button[data-stat]").forEach(b => b.addEventListener("click", () => {
+    state.paceStat = b.dataset.stat;
+    box.querySelectorAll("button[data-stat]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    draw();
+  }));
+  draw();
+}
+
+// -----------------------------
+// How fresh each part of the data is
+// -----------------------------
+function renderFreshness(m) {
+  const p = state.playerData, S = state.shared, now = state.meta.current_season;
+  const cur = (p.game_logs || {})[now] || [];
+  const withUsage = (p.career || []).filter(r => isNum(r.USG_PCT)).map(r => r.SEASON_ID).sort().pop();
+  const shots = ((p.shot_charts || {})[now] || { points: [] }).points.length;
+  const rows = [
+    [t("fresh_games"), cur.length ? t("fresh_games_v", { n: cur.length, d: lastGame(cur) }) : t("fresh_none"), cur.length > 0],
+    [t("fresh_shots"), shots ? t("fresh_shots_v", { n: shots, all: sum(cur, "FGA") }) : t("fresh_none"), shots > 0],
+    [t("fresh_adv"), withUsage ? t("fresh_season", { season: ltr(withUsage) }) : t("fresh_none"), withUsage === now],
+    [t("fresh_race"), t("fresh_season", { season: ltr(S.allstar_race.season) }), S.allstar_race.season === now],
+    [t("fresh_trends"), S.league_trends.season ? t("fresh_season", { season: ltr(S.league_trends.season) }) : t("fresh_none"), S.league_trends.season === now],
+  ];
+  const days = state.meta.fetched_at ? Math.floor((Date.now() - new Date(state.meta.fetched_at)) / 864e5) : null;
+  m.appendChild(el(`<section class="fresh" aria-labelledby="fresh-h"><h2 id="fresh-h" class="h3">${t("fresh_title")}</h2>
+    ${days !== null && days > 3 ? `<div class="banner warn">${t("fresh_late", { n: days })}</div>` : ""}
+    <ul class="fresh-list">${rows.map(([k, v, ok]) => `<li><span class="fresh-k">${k}</span><span class="fresh-v">${v}</span>${v === t("fresh_none") ? "" : `<span class="fresh-s ${ok ? "ok" : "old"}">${t(ok ? "fresh_ok" : "fresh_old")}</span>`}</li>`).join("")}</ul>
+    ${S.allstar_race.season === now ? "" : `<p class="section-note">${t("fresh_note")}</p>`}</section>`));
 }
 
 // -----------------------------
@@ -499,6 +614,7 @@ function renderLeague() {
   m.appendChild(el(`<p class="page-intro">${t("intro_league")}</p>`));
 
   const lt = state.shared.league_trends || {};
+  if (lt.season) m.appendChild(el(`<div class="banner info">${t(lt.season === state.meta.current_season ? "league_live" : "league_old", { season: ltr(lt.season) })}</div>`));
   m.appendChild(el(`<h3>${t("helio_title")}</h3>`));
   m.appendChild(el(`<p class="section-note">${t("helio_note")}</p>`));
   if (lt.heliocentric && lt.heliocentric.length) {
@@ -654,7 +770,7 @@ function renderShots() {
     return state.shotView === "chart" ? drawShotChart(id, sc, season) : drawZoneMap(id, sc, season);
   }
   function redraw() {
-    Array.from(viewWrap.querySelectorAll(".js-plotly-plot")).forEach(d => Plotly.purge(d));
+    purgePlots(viewWrap);
     viewWrap.innerHTML = "";
     const ids = state.shotCompare ? ["shot-plot-a", "shot-plot-b"] : ["shot-plot-a"];
     ids.forEach(id => viewWrap.appendChild(el(`<div class="chart-panel bracket"><div class="plot court-plot" id="${id}"></div></div>`)));
@@ -675,8 +791,8 @@ function renderShots() {
     redraw();
   }));
   controls.querySelector("#shot-download").addEventListener("click", () => {
-    const view = state.shotView === "chart" ? "Shot_Chart" : "14-Zone_Efficiency";
-    Plotly.downloadImage("shot-plot-a", { format: "png", width: 1000, height: 1040, scale: 2, filename: `${state.playerKey}_${state.shotSeason}_${view}` });
+    const view = state.shotView === "chart" ? "Shot_Chart" : "12-Zone_Efficiency";
+    if (window.Plotly) Plotly.downloadImage("shot-plot-a", { format: "png", width: 1000, height: 1040, scale: 2, filename: `${state.playerKey}_${state.shotSeason}_${view}` });
   });
 
   redraw();
@@ -889,7 +1005,8 @@ function renderDeepDive() {
   const p = state.playerData;
   m.appendChild(el(`<h1>${t("deep_title", { name: pname() })}</h1>`));
   m.appendChild(el(`<p class="page-intro">${t("intro_deep", { name: pname() })}</p>`));
-  m.appendChild(el(`<details class="scouting"><summary>${t("scouting_summary", { name: pname() })}</summary><div class="body">${block("scouting_" + state.playerKey) || block("scouting_default")}</div></details>`));
+  const notes = block("scouting_" + state.playerKey);
+  if (notes) m.appendChild(el(`<details class="scouting"><summary>${t("scouting_summary", { name: pname() })}</summary><div class="body">${notes}</div></details>`));
 
   renderFtLeaders(m, p.player_name);
 
@@ -921,14 +1038,17 @@ function renderDeepDive() {
     // threshold, verdict and case-study charts; only the table and separation chart drop it.
     const stats = cohort.stats || [];
     const detailed = cohort.detailed || [];
-    Array.from(body.querySelectorAll(".js-plotly-plot")).forEach(d => Plotly.purge(d));
+    purgePlots(body);
     body.innerHTML = "";
 
     if (!stats.length) {
       body.appendChild(el(`<div class="banner warn">${t("no_allstar", { season: ltr(cohort.season) })}</div>`));
       return;
     }
-    body.appendChild(el(`<p class="section-note">${t(isRace ? "comparing_race" : "comparing_bench", { name: pname(), season: sl })}</p>`));
+    const oldRace = isRace && race.season !== state.meta.current_season;
+    body.appendChild(el(oldRace
+      ? `<div class="banner info">${t("comparing_race_old", { name: pname(), season: sl })}</div>`
+      : `<p class="section-note">${t(isRace ? "comparing_race" : "comparing_bench", { name: pname(), season: sl })}</p>`));
 
     body.appendChild(el(`<h3>${t(isRace ? "s_thresh_race" : "s_thresh_bench")}</h3>`));
     const row1 = el(`<div class="two-col"><div class="chart-panel bracket"><div class="plot" id="thresh-${tabName}" style="height:420px"></div></div><div id="verdict-${tabName}"></div></div>`);

@@ -470,7 +470,7 @@ def create_hexbin_heatmap(shot_df: pd.DataFrame, hex_size: float = 25.0) -> list
 
 def get_court_zones() -> list:
     """
-    Returns a list of 14 distinct dictionary polygons representing the NBA court zones.
+    Returns a list of 12 distinct dictionary polygons representing the NBA court zones.
     Geometry: 
     - 3-Point Arc Radius: 23.75 ft (237.5 units)
     - Corner 3 Width: 22 ft (220 units)
@@ -661,7 +661,7 @@ def create_clean_shot_chart(shot_df: pd.DataFrame, season: str) -> go.Figure:
 
 
 def create_zone_efficiency_map(shot_df: pd.DataFrame, season: str) -> go.Figure:
-    """Mode B: 14-Zone Efficiency Map (Polygons colored by FG%)."""
+    """Mode B: 12-Zone Efficiency Map (Polygons colored by FG%)."""
     fig = draw_nba_court()
     
     if shot_df.empty:
@@ -1440,8 +1440,6 @@ def main():
         render_hero(PLAYER_NAME, TEAM_FULL, POSITION, HEADSHOT_URL)
         if logs_26.empty and logs_25.empty and logs_23.empty:
             st.info(f"🏀 {PLAYER_NAME} hasn't logged an NBA game yet — check back once the season tips off.")
-        if player_key == "deni_avdija":
-            st.info("🔥 **#1 in NBA Free Throw Attempts** (250+ FTA)")
 
         # Season-at-a-glance KPI cards (current season vs prior full season)
         render_kpi_strip(logs_26, logs_25)
@@ -1767,7 +1765,7 @@ def main():
             s_a = st.selectbox("Season A", shot_seasons, index=len(shot_seasons) - 1)
             s_b = st.selectbox("Season B", shot_seasons, index=len(shot_seasons) - 2) if compare else None
             
-            view_type = st.radio("Map Style", ["Shot Chart", "14-Zone Efficiency"], index=0, horizontal=True)
+            view_type = st.radio("Map Style", ["Shot Chart", "12-Zone Efficiency"], index=0, horizontal=True)
             
         with c_view:
             df_a = shot_charts.get(s_a, pd.DataFrame())
@@ -1775,7 +1773,7 @@ def main():
             # STRICT SIZING: Use cols to force layout
             # If Compare: 2 cols, equal width. If Single: Just display one.
             if not compare:
-                if view_type == "14-Zone Efficiency":
+                if view_type == "12-Zone Efficiency":
                     fig = create_zone_efficiency_map(df_a, s_a)
                     st.plotly_chart(fig, use_container_width=False, config=PLOT_CONFIG)
                 else:
@@ -1797,12 +1795,12 @@ def main():
                 df_b = shot_charts.get(s_b, pd.DataFrame())
                 c1, c2 = st.columns(2)
                 with c1:
-                    if view_type == "14-Zone Efficiency":
+                    if view_type == "12-Zone Efficiency":
                         st.plotly_chart(create_zone_efficiency_map(df_a, s_a), use_container_width=False, config=PLOT_CONFIG)
                     else:
                         st.plotly_chart(create_clean_shot_chart(df_a, s_a), use_container_width=False, config=PLOT_CONFIG)
                 with c2:
-                    if view_type == "14-Zone Efficiency":
+                    if view_type == "12-Zone Efficiency":
                         st.plotly_chart(create_zone_efficiency_map(df_b, s_b), use_container_width=False, config=PLOT_CONFIG)
                     else:
                         st.plotly_chart(create_clean_shot_chart(df_b, s_b), use_container_width=False, config=PLOT_CONFIG)

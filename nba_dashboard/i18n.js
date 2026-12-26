@@ -10,7 +10,7 @@ const I18N = {
     source: "View source on GitHub",
     loading: "Loading…",
     load_error: "The dashboard data could not be loaded. Refresh the page to try again.",
-    data_updated: "Data updated",
+    data_updated: "Last daily run",
     games_tracked: "{name} games this season",
 
     page_dashboard: "Dashboard",
@@ -27,7 +27,27 @@ const I18N = {
     intro_dashboard: "Season at a glance for {name}: per-game averages with the change against last season, then every game of the last three seasons. Bars are points (accent colour for a win, red for a loss), the line is minutes played.",
     no_games_yet: "{name} hasn't logged an NBA game yet. Check back once the season tips off.",
     no_games_season: "{name} hasn't played a game in the {season} season yet, so the season cards will appear after the first box score. The charts below cover earlier seasons.",
-    deni_banner: "<b>#1 in NBA free throw attempts</b> (250+ FTA)",
+    rank_drives: "<b>{n} in the NBA in drives per game</b> in {season} ({v} a game).",
+    rank_ft: "<b>{n} in free throws made</b> in {season} ({v}).",
+
+    // pace
+    pace_title: "This season against last, at the same point",
+    pace_pick: "Stat to compare",
+    pace_btn_PTS: "Points", pace_btn_REB: "Rebounds", pace_btn_AST: "Assists",
+    pace_PTS: "points", pace_REB: "rebounds", pace_AST: "assists",
+    pace_text: "After {n} games: <b>{now}</b> {stat} a game, against <b>{then}</b> at the same point of {prev}. He finished that season on {full}.",
+    pace_no_prev: "After {n} games: <b>{now}</b> {stat} a game. He played {m} games in {prev}, so there is no same point to compare with.",
+    pace_note: "Each line is the average so far after that many games. The early part of a line jumps because one game weighs a lot. The dashed line marks today.",
+    pace_x: "Games played", pace_y: "Average so far", pace_game: "Game",
+
+    // freshness
+    last_game: "Latest game",
+    fresh_title: "How fresh is each number",
+    fresh_games: "Game logs", fresh_shots: "Shot locations", fresh_adv: "Usage rate, net rating", fresh_race: "All-Stars and free throw leaders", fresh_trends: "League trends",
+    fresh_games_v: "{n} games, latest {d}", fresh_shots_v: "{n} of {all} shots have a location", fresh_season: "Season {season}", fresh_none: "None yet",
+    fresh_ok: "This season", fresh_old: "Last available",
+    fresh_late: "The daily refresh has not run for {n} days.",
+    fresh_note: "stats.nba.com stopped answering automated requests in October 2026. Since then this season's games and shots come from ESPN's public feeds. The rest keeps its last good table, with its season written next to it.",
     kpi_pts: "Points / G", kpi_reb: "Rebounds / G", kpi_ast: "Assists / G", kpi_min: "Minutes / G",
     kpi_fg: "Field goal %", kpi_3p: "3-point %", kpi_ft: "Free throw %", kpi_gp: "Games played",
     kpi_caption: "▲▼ deltas compare the current season to the prior full season (per-game rates; shooting in percentage points).",
@@ -51,6 +71,8 @@ const I18N = {
     helio_note: "How much of a team's total offense comes from its biggest star? (points + created points)",
     helio_chart: "Offensive dependence (sorted by team offense)",
     team_ppg: "Team avg PPG", star_output: "Star player total output", points_prod: "Points production",
+    league_old: "These tables are from the {season} season. The NBA's tracking feed has not answered since October 2026, so this season's tables are not here yet.",
+    league_live: "Tables from the {season} season so far.",
     no_league: "League trend data isn't in the current data snapshot yet. It fills in after the next daily refresh that reaches the NBA tracking endpoints.",
     leaderboards: "2. Specialized leaderboards",
     snipers: "Sniper finders", snipers_note: "Best at creating 3-point looks.",
@@ -69,17 +91,17 @@ const I18N = {
 
     // shots
     shots_title: "{name} — Shot Analysis",
-    intro_shots: "Every field-goal attempt {name} took, plotted where it happened on a half court. Switch to the 14-zone view to see shooting percentage by area (blue below 35%, yellow 35–45%, red 45% and up), or turn on compare mode to put two seasons side by side.",
+    intro_shots: "{name}'s field-goal attempts, plotted where it happened on a half court. Switch to the 12-zone view to see shooting percentage by area (blue below 35%, yellow 35–45%, red 45% and up), or turn on compare mode to put two seasons side by side.",
     no_shots: "No shot chart data available yet for {name}.",
     compare_mode: "Compare mode", season_a: "Season A", season_b: "Season B", map_style: "Map style",
-    shot_chart: "Shot chart", zone_eff: "14-zone efficiency", made: "Made", missed: "Missed",
+    shot_chart: "Shot chart", zone_eff: "12-zone efficiency", made: "Made", missed: "Missed",
     shot_title: "{season} shot chart", zone_title: "{season} zone efficiency", no_data_title: "{season} - no data",
     download_png: "Download PNG",
 
     // deep dive
     deep_title: "{name} — All-Star Comparison",
-    intro_deep: "A research lab that measures {name}'s current season against real All-Stars. The Benchmark tab uses the final 2024-25 numbers of that season's All-Stars, a fixed bar that never moves. The Race tab uses the same players' numbers this season, so it shows where he stands right now.",
-    scouting_summary: "Read: scouting report & analysis — {name}",
+    intro_deep: "A research lab that measures {name}'s current season against real All-Stars. The Benchmark tab uses the final 2024-25 numbers of that season's All-Stars, a fixed bar that never moves. The Race tab uses the latest numbers we have for the same players, with the season written on the tab.",
+    scouting_summary: "Read: what the numbers say about {name}",
     ft_title: "{season} season: free throw leaders (top 10)",
     sort_by: "Sort leaderboard by", ft_att: "Total attempts", ft_made: "Total made", ft_pct: "FT%",
     col_games: "Games", col_made: "Total made", col_att: "Total attempts",
@@ -88,16 +110,17 @@ const I18N = {
     no_allstar: "No {season} All-Star data found yet.",
     comparing_bench: "Comparing {name}'s <b>current</b> stats against the <b>final</b> stats of the {season} All-Stars.",
     comparing_race: "Comparing {name}'s <b>current</b> stats against the <b>current ({season})</b> stats of the same All-Star cohort.",
+    comparing_race_old: "Comparing {name}'s <b>current</b> stats against the <b>{season}</b> stats of the same All-Stars. The NBA's stats service has not answered since October 2026, so their numbers for this season are not here yet.",
     s_thresh_bench: "1. The All-Star threshold", s_thresh_race: "1. The race threshold",
     s_triple: "2. The triple threat", s_triple_race: "2. The triple threat ({season})",
     s_sep: "3. Separation chart (usage vs efficiency)", s_sep_race: "3. Separation chart ({season} performance)",
     s_table: "4. Full league comparison table", s_table_race: "4. {season} leaderboard",
     s_cases: "5. Advanced case studies", s_cases_race: "5. Advanced case studies ({season})",
-    s_whatif: "6. What-if: Deni vs Luka efficiency", whatif_note: "How would Deni compare if he had Luka Dončić's usage rate (37.9%)?",
+    s_whatif: "6. What-if: Deni vs Luka efficiency", whatif_note: "How would Deni compare if he had Luka Dončić's usage rate (37.9%)? Both players' numbers here are fixed, from early in the 2025-26 season.",
     thresh_chart: "The All-Star threshold", per_game_axis: "Per game", allstar_avg: "All-Star avg", entry: "{name} (entry)",
     verdict: "The analytical verdict", pct_scoring: "Scoring percentile", pct_reb: "Rebounding percentile", pct_play: "Playmaking percentile",
-    verdict_note: "Compares {first} against the selected All-Star roster. Being in the {p} percentile means he outscores {n}% of the NBA's elite.",
-    v_star: "<b>All-Star caliber</b>: {first} ranks in the top half of All-Stars ({p} percentile avg).",
+    verdict_note: "Compares {first} against the selected All-Star roster. Being in the {p} percentile for scoring means he scores more than {n}% of the group.",
+    v_star: "<b>All-Star caliber</b>: {first} ranks in the top half of this group ({p} percentile avg).",
     v_border: "<b>Borderline</b>: {first} is competitive with lower-tier All-Stars ({p} percentile avg).",
     v_dev: "<b>Developing</b>: {first} shows flashes but trails the All-Star pack ({p} percentile avg).",
     triple_chart: "Triple threat: PTS vs AST (face size = REB)", ppg_axis: "Points per game", apg_axis: "Assists per game",
@@ -123,7 +146,7 @@ const I18N = {
     source: "קוד המקור ב-GitHub",
     loading: "טוען…",
     load_error: "לא הצלחנו לטעון את נתוני הדשבורד. רעננו את העמוד כדי לנסות שוב.",
-    data_updated: "הנתונים עודכנו",
+    data_updated: "הרצה יומית אחרונה",
     games_tracked: "משחקים של {name} העונה",
 
     page_dashboard: "לוח ראשי",
@@ -139,7 +162,25 @@ const I18N = {
     intro_dashboard: "העונה של {name} במבט אחד: ממוצעים למשחק עם השינוי לעומת העונה הקודמת, ואחריהם כל משחק משלוש העונות האחרונות. העמודות הן נקודות (בצבע ההדגשה לניצחון, באדום להפסד), והקו הוא דקות משחק.",
     no_games_yet: "{name} עוד לא שיחק משחק NBA. כדאי לחזור כשהעונה תיפתח.",
     no_games_season: "{name} עוד לא שיחק משחק בעונת {season}, ולכן כרטיסי העונה יופיעו אחרי המשחק הראשון. הגרפים למטה מציגים עונות קודמות.",
-    deni_banner: "<b>מקום 1 ב-NBA בניסיונות זריקות עונשין</b> (250+ ניסיונות)",
+    rank_drives: "<b>מקום {n} ב-NBA בחדירות למשחק</b> בעונת {season} ({v} למשחק).",
+    rank_ft: "<b>מקום {n} בקליעות עונשין</b> בעונת {season} ({v}).",
+
+    pace_title: "העונה מול העונה שעברה, באותה נקודה",
+    pace_pick: "מדד להשוואה",
+    pace_btn_PTS: "נקודות", pace_btn_REB: "ריבאונדים", pace_btn_AST: "אסיסטים",
+    pace_PTS: "נקודות", pace_REB: "ריבאונדים", pace_AST: "אסיסטים",
+    pace_text: "אחרי {n} משחקים: <b>{now}</b> {stat} למשחק, לעומת <b>{then}</b> באותה נקודה בעונת {prev}. את העונה ההיא הוא סיים עם {full}.",
+    pace_no_prev: "אחרי {n} משחקים: <b>{now}</b> {stat} למשחק. בעונת {prev} הוא שיחק {m} משחקים, ולכן אין נקודה זהה להשוואה.",
+    pace_note: "כל קו הוא הממוצע עד אותו משחק. תחילת הקו קופצת כי למשחק אחד יש שם משקל גדול. הקו המקווקו מסמן את היום.",
+    pace_x: "משחקים", pace_y: "ממוצע עד כה", pace_game: "משחק",
+
+    last_game: "משחק אחרון",
+    fresh_title: "עד כמה כל מספר עדכני",
+    fresh_games: "יומני משחק", fresh_shots: "מיקומי זריקות", fresh_adv: "שיעור שימוש ו-Net Rating", fresh_race: "אולסטארים ומובילי העונשין", fresh_trends: "מגמות בליגה",
+    fresh_games_v: "{n} משחקים, האחרון ב-{d}", fresh_shots_v: "ל-{n} מתוך {all} זריקות יש מיקום", fresh_season: "עונת {season}", fresh_none: "עדיין אין",
+    fresh_ok: "העונה", fresh_old: "האחרון שיש",
+    fresh_late: "הרענון היומי לא רץ כבר {n} ימים.",
+    fresh_note: "stats.nba.com הפסיק לענות לבקשות אוטומטיות באוקטובר 2026. מאז המשחקים והזריקות של העונה מגיעים מהמקורות הפומביים של ESPN. כל השאר שומר על הטבלה התקינה האחרונה, והעונה שלה כתובה לידה.",
     kpi_pts: "נקודות למשחק", kpi_reb: "ריבאונדים למשחק", kpi_ast: "אסיסטים למשחק", kpi_min: "דקות למשחק",
     kpi_fg: "אחוז מהשדה", kpi_3p: "אחוז לשלוש", kpi_ft: "אחוז מהעונשין", kpi_gp: "משחקים",
     kpi_caption: "▲▼ השינוי מושווה לעונה המלאה הקודמת (ממוצע למשחק; אחוזי קליעה בנקודות אחוז).",
@@ -161,6 +202,8 @@ const I18N = {
     helio_note: "כמה מההתקפה של הקבוצה מגיע מהכוכב הגדול שלה? (נקודות + נקודות שיצר)",
     helio_chart: "תלות התקפית (ממוין לפי התקפת הקבוצה)",
     team_ppg: "ממוצע נקודות קבוצתי", star_output: "תפוקה כוללת של הכוכב", points_prod: "תפוקת נקודות",
+    league_old: "הטבלאות האלה הן מעונת {season}. ממשק המעקב של ה-NBA לא עונה מאוקטובר 2026, ולכן הטבלאות של העונה הזאת עוד לא כאן.",
+    league_live: "טבלאות מעונת {season} עד עכשיו.",
     no_league: "נתוני מגמות הליגה עוד לא נמצאים בתמונת הנתונים הנוכחית. הם יתמלאו אחרי הרענון היומי הבא שיגיע לממשקי המעקב של ה-NBA.",
     leaderboards: "2. טבלאות מובילים",
     snipers: "מייצרי שלשות", snipers_note: "הטובים ביותר ביצירת זריקות לשלוש לחברים.",
@@ -177,16 +220,16 @@ const I18N = {
     career_table: "טבלת נתוני קריירה",
 
     shots_title: "{name} — ניתוח זריקות",
-    intro_shots: "כל זריקה לסל של {name}, במקום שבו היא נלקחה על חצי מגרש. עברו לתצוגת 14 האזורים כדי לראות אחוזי קליעה לפי אזור (כחול מתחת ל-35%, צהוב 35–45%, אדום מ-45% ומעלה), או הפעילו מצב השוואה כדי להציג שתי עונות זו לצד זו.",
+    intro_shots: "כל זריקה לסל של {name}, במקום שבו היא נלקחה על חצי מגרש. עברו לתצוגת 12 האזורים כדי לראות אחוזי קליעה לפי אזור (כחול מתחת ל-35%, צהוב 35–45%, אדום מ-45% ומעלה), או הפעילו מצב השוואה כדי להציג שתי עונות זו לצד זו.",
     no_shots: "אין עדיין נתוני זריקות עבור {name}.",
     compare_mode: "מצב השוואה", season_a: "עונה א׳", season_b: "עונה ב׳", map_style: "סוג מפה",
-    shot_chart: "מפת זריקות", zone_eff: "יעילות ב-14 אזורים", made: "קלע", missed: "החטיא",
+    shot_chart: "מפת זריקות", zone_eff: "יעילות ב-12 אזורים", made: "קלע", missed: "החטיא",
     shot_title: "מפת זריקות {season}", zone_title: "יעילות לפי אזור {season}", no_data_title: "{season} - אין נתונים",
     download_png: "הורדת PNG",
 
     deep_title: "{name} — השוואה לאולסטארים",
-    intro_deep: "מעבדת מחקר שמודדת את העונה הנוכחית של {name} מול אולסטארים אמיתיים. לשונית ״רף ייחוס״ משתמשת בנתונים הסופיים של אולסטארי 2024-25, רף קבוע שלא זז. לשונית ״המרוץ״ משתמשת בנתונים של אותם שחקנים בעונה הנוכחית, ולכן מראה איפה הוא עומד ממש עכשיו.",
-    scouting_summary: "לקריאה: דו״ח סקאוטינג וניתוח — {name}",
+    intro_deep: "מעבדת מחקר שמודדת את העונה הנוכחית של {name} מול אולסטארים אמיתיים. לשונית ״רף ייחוס״ משתמשת בנתונים הסופיים של אולסטארי 2024-25, רף קבוע שלא זז. לשונית ״המרוץ״ משתמשת בנתונים העדכניים ביותר שיש לנו על אותם שחקנים, והעונה כתובה על הלשונית.",
+    scouting_summary: "לקריאה: מה המספרים אומרים על {name}",
     ft_title: "עונת {season}: מובילי זריקות העונשין (10 הראשונים)",
     sort_by: "מיון הטבלה לפי", ft_att: "סה״כ ניסיונות", ft_made: "סה״כ קליעות", ft_pct: "אחוז",
     col_games: "משחקים", col_made: "סה״כ קליעות", col_att: "סה״כ ניסיונות",
@@ -195,15 +238,16 @@ const I18N = {
     no_allstar: "עדיין לא נמצאו נתוני אולסטארים לעונת {season}.",
     comparing_bench: "משווה את הנתונים <b>הנוכחיים</b> של {name} לנתונים <b>הסופיים</b> של אולסטארי {season}.",
     comparing_race: "משווה את הנתונים <b>הנוכחיים</b> של {name} לנתונים <b>הנוכחיים ({season})</b> של אותה קבוצת אולסטארים.",
+    comparing_race_old: "משווה את הנתונים <b>הנוכחיים</b> של {name} לנתוני <b>{season}</b> של אותם אולסטארים. שירות הסטטיסטיקה של ה-NBA לא עונה מאוקטובר 2026, ולכן הנתונים שלהם מהעונה עוד לא כאן.",
     s_thresh_bench: "1. רף האולסטאר", s_thresh_race: "1. רף המרוץ",
     s_triple: "2. האיום המשולש", s_triple_race: "2. האיום המשולש ({season})",
     s_sep: "3. גרף הפרדה (שימוש מול יעילות)", s_sep_race: "3. גרף הפרדה (ביצועי {season})",
     s_table: "4. טבלת השוואה מלאה", s_table_race: "4. טבלת {season}",
     s_cases: "5. מקרי בוחן מתקדמים", s_cases_race: "5. מקרי בוחן מתקדמים ({season})",
-    s_whatif: "6. מה אם: יעילות דני מול לוקה", whatif_note: "איך דני היה נראה עם שיעור השימוש של לוקה דונצ׳יץ׳ (37.9%)?",
+    s_whatif: "6. מה אם: יעילות דני מול לוקה", whatif_note: "איך דני היה נראה עם שיעור השימוש של לוקה דונצ׳יץ׳ (37.9%)? המספרים של שני השחקנים כאן קבועים, מתחילת עונת 2025-26.",
     thresh_chart: "רף האולסטאר", per_game_axis: "למשחק", allstar_avg: "ממוצע אולסטאר", entry: "{name} (רף כניסה)",
     verdict: "השורה התחתונה", pct_scoring: "אחוזון קליעה", pct_reb: "אחוזון ריבאונד", pct_play: "אחוזון מסירה",
-    verdict_note: "משווה את {first} לסגל האולסטארים הנבחר. אחוזון {p} פירושו שהוא קולע יותר מ-{n}% מהעילית של ה-NBA.",
+    verdict_note: "משווה את {first} לסגל האולסטארים הנבחר. אחוזון {p} בקליעה פירושו שהוא קולע יותר מ-{n}% מהקבוצה.",
     v_star: "<b>ברמת אולסטאר</b>: {first} נמצא בחצי העליון של האולסטארים (אחוזון ממוצע {p}).",
     v_border: "<b>על הגבול</b>: {first} תחרותי מול האולסטארים בדרג התחתון (אחוזון ממוצע {p}).",
     v_dev: "<b>בהתפתחות</b>: {first} מראה הבזקים אבל עדיין מאחורי חבורת האולסטארים (אחוזון ממוצע {p}).",
@@ -228,21 +272,21 @@ const I18N_BLOCKS = {
 
       <h3>How the data gets here</h3>
       <ol class="pipeline">
-        <li><b>Fetch</b><code>fetch_data.py</code> calls the official NBA stats API through <code>nba_api</code>: career totals, advanced stats, game logs, every shot with its court location, the All-Star cohort and league leaderboards.</li>
-        <li><b>Store</b>Everything lands in one pickle, <code>nba_data.pkl</code>, versioned in the repo so any run can be reproduced.</li>
+        <li><b>Fetch</b><code>fetch_data.py</code> calls the NBA stats API through <code>nba_api</code>. It has not answered since October 2026, so <code>espn_refresh.py</code> then fills this season's games and shots from ESPN's public feeds.</li>
+        <li><b>Store</b>Everything lands in one pickle, <code>nba_data.pkl</code>, versioned in the repo so every day's data is in the history.</li>
         <li><b>Build</b><code>build_data.py</code> turns that pickle into small JSON files: one per player plus shared league data and the court-zone geometry.</li>
         <li><b>Serve</b>This page (HTML, CSS and JavaScript with a bundled copy of Plotly) reads those JSON files and draws every chart in the browser.</li>
       </ol>
-      <p>A GitHub Actions workflow runs steps 1 to 3 every day at 09:00 UTC, after the West Coast games finish, and commits the new data. The header shows when that last happened. The seasons roll over by themselves: from October the dashboard treats the new season as current.</p>
+      <p>A GitHub Actions workflow runs steps 1 to 3 every day, after the West Coast games finish, and commits the new data. The side panel shows when that last happened, and the Dashboard page lists how fresh each part is. The seasons roll over by themselves: from October the dashboard treats the new season as current.</p>
 
       <h3>What each page answers</h3>
       <ul>
-        <li><b>Dashboard</b>: how is he doing this season compared with last? Eight season cards with deltas, then a game-by-game chart for each of the last three seasons.</li>
+        <li><b>Dashboard</b>: how is he doing this season compared with last? Eight season cards with deltas, his running average against last season at the same number of games, then a game-by-game chart for each of the last three seasons.</li>
         <li><b>Career Analysis</b>: how has his role and efficiency grown? Per game, per 36 minutes, usage rate and true shooting by season.</li>
         <li><b>League Trends</b>: context from the whole league, such as how star-dependent each offense is and who leads in creating threes, drawing fouls and driving.</li>
         <li><b>Raw Data</b>: the full career table, and a trend viewer to plot any metric.</li>
-        <li><b>Shot Maps</b>: where he shoots from and how well, as individual shots or as 14 court zones coloured by field-goal percentage, with a two-season compare mode.</li>
-        <li><b>Research: Deep Dive</b>: is he an All-Star? His current numbers against a fixed 2024-25 All-Star benchmark and against the same All-Stars this season: percentile verdict, scatter plots with headshots, a ranking table, a radar profile and an estimate of total offensive output.</li>
+        <li><b>Shot Maps</b>: where he shoots from and how well, as individual shots or as 12 court zones coloured by field-goal percentage, with a two-season compare mode.</li>
+        <li><b>Research: Deep Dive</b>: is he an All-Star? His current numbers against a fixed 2024-25 All-Star benchmark and against the same All-Stars' latest numbers: percentile verdict, scatter plots with headshots, a ranking table, a radar profile and an estimate of total offensive output.</li>
       </ul>
 
       <h3>Metrics used</h3>
@@ -252,7 +296,7 @@ const I18N_BLOCKS = {
         <dt>TS%</dt><dd>True shooting: points ÷ (2 × (FGA + 0.44 × FTA)). One number for scoring efficiency that credits threes and free throws. League average is about 58%.</dd>
         <dt>Percentile</dt><dd>The share of the All-Star group a player beats in a stat. The verdict averages the scoring, rebounding and playmaking percentiles.</dd>
         <dt>Points created</dt><dd>Assists × 2.3, a common rough estimate of the points a pass leads to (most assists set up twos, some set up threes).</dd>
-        <dt>14 zones</dt><dd>The NBA's own shot zones (restricted area, paint, five mid-range areas, two corners and three above-the-break areas) redrawn as polygons on the court.</dd>
+        <dt>12 zones</dt><dd>The NBA's shot zones (restricted area, paint, five mid-range areas, two corners and three above-the-break areas) redrawn as polygons on the court.</dd>
       </dl>
 
       <h3>Built with</h3>
@@ -261,7 +305,7 @@ const I18N_BLOCKS = {
       <h3>Limits worth knowing</h3>
       <ul>
         <li>Numbers are as fresh as the last daily run, not live during a game.</li>
-        <li>League tracking endpoints (drives, passing) sometimes fail from cloud runners; when they do, that section stays empty until a later run succeeds.</li>
+        <li>League-wide tables (drives, passing, the All-Star numbers) come only from the NBA's own service. While it does not answer, the site keeps the last good table and writes its season next to it.</li>
         <li>The What-If chart uses fixed reference numbers for Deni and Luka; it illustrates the usage effect rather than tracking live stats.</li>
       </ul>`,
 
@@ -293,24 +337,16 @@ const I18N_BLOCKS = {
       </div>`,
 
     scouting_deni_avdija: `
-      <h4>Analysis: the expanded role</h4>
-      <p><b>Early returns (11/26):</b> The most impressive aspect of Avdija's star-making season has been his capacity for scaling up his production to fit his expanded role.</p>
+      <h4>A role that grew every year</h4>
+      <p>Over his six full seasons Avdija's usage rate went from <b>11.8%</b> in 2020-21 to <b>28.5%</b> in 2025-26, and his scoring from 6.3 to 24.2 points a game. Efficiency did not fall with the volume: his true shooting was 51.5% as a rookie, 60.5% in 2024-25 and 60.0% in 2025-26.</p>
+      <h4>What changed in 2025-26</h4>
       <ul>
-        <li><b>Pick-and-roll volume:</b> Avdija has already logged more possessions as a P&amp;R initiator than in his full years 2 or 3.</li>
-        <li><b>Elite driving:</b> He is fully tapping into his physicality. No one in the league drives more often, and few pass out of drives more frequently.</li>
-        <li><b>Free throw rate:</b> His downhill speed and "incessant drives" have him getting to the line at a rate on par with <b>Shai Gilgeous-Alexander</b>.</li>
+        <li><b>Drives:</b> 19.4 a game, the most in the league, ahead of Jaylen Brown (19.1) and Shai Gilgeous-Alexander (18.8).</li>
+        <li><b>Free throws:</b> 9.2 attempts a game, up from 5.2 the year before. He made 489, third in the league.</li>
+        <li><b>Creation:</b> 6.7 assists a game, up from 3.9.</li>
       </ul>
-      <h4>Defining trait: the one-man fast break</h4>
-      <p>Avdija has become a reliable one-man fast break. He is equally adept at finishing at full tilt or shifting gears (Euro-step or shoulder bumps) to dislodge defenders.</p>
-      <blockquote>"The most bullish sign of Avdija's ascent might be his ability to draw contact. Avdija had one of the highest free throw attempt rates in the league... the only other non-bigs in his cohort were <b>Jimmy Butler</b> and <b>James Harden</b>."</blockquote>
-      <h4>Modern NBA archetype: the multidimensional wing</h4>
-      <p>Multidimensional wings are the lifeblood of the modern game. Avdija represents a high-reward venture that is paying off:</p>
-      <ul>
-        <li><b>Growth:</b> incremental growth throughout his career, with breakthroughs in years 4 and 5.</li>
-        <li><b>Foundation:</b> his vision and ballhandling got him noticed; his defense and rebounding instincts kept him on the floor long enough to see the fruits of his labor come to the fore.</li>
-      </ul>`,
+      <p>These numbers come from the data stored in this project (the career, league trends and free throw pages).</p>`,
 
-    scouting_default: `<p>Scouting notes are still being written for this player. Check back once more of the season is in the books. In the meantime, the Dashboard and Career Analysis pages track his per-game trends as they happen.</p>`,
   },
 
   he: {
@@ -319,21 +355,21 @@ const I18N_BLOCKS = {
 
       <h3>איך הנתונים מגיעים לכאן</h3>
       <ol class="pipeline">
-        <li><b>שליפה</b><code>fetch_data.py</code> פונה לממשק הסטטיסטיקה הרשמי של ה-NBA דרך <code>nba_api</code>: נתוני קריירה, מדדים מתקדמים, יומני משחק, כל זריקה עם המיקום שלה על המגרש, קבוצת האולסטארים וטבלאות המובילים בליגה.</li>
-        <li><b>שמירה</b>הכול נשמר בקובץ pickle אחד, <code>nba_data.pkl</code>, שמנוהל בגרסאות בתוך הריפו כדי שכל הרצה תהיה ניתנת לשחזור.</li>
+        <li><b>שליפה</b><code>fetch_data.py</code> פונה לממשק הסטטיסטיקה של ה-NBA דרך <code>nba_api</code>. הוא לא עונה מאוקטובר 2026, ולכן <code>espn_refresh.py</code> משלים את המשחקים והזריקות של העונה מהמקורות הפומביים של ESPN.</li>
+        <li><b>שמירה</b>הכול נשמר בקובץ pickle אחד, <code>nba_data.pkl</code>, שמנוהל בגרסאות בתוך הריפו כך שהנתונים של כל יום נשמרים בהיסטוריה.</li>
         <li><b>בנייה</b><code>build_data.py</code> הופך את הקובץ לקובצי JSON קטנים: אחד לכל שחקן, ועוד נתוני ליגה משותפים וגאומטריית אזורי המגרש.</li>
         <li><b>הצגה</b>העמוד הזה (HTML,‏ CSS ו-JavaScript עם עותק מקומי של Plotly) קורא את קובצי ה-JSON ומצייר כל גרף בדפדפן.</li>
       </ol>
-      <p>תהליך GitHub Actions מריץ את שלבים 1 עד 3 כל יום ב-09:00 UTC, אחרי שמשחקי החוף המערבי נגמרים, ושומר את הנתונים החדשים. בראש העמוד מופיע מתי זה קרה לאחרונה. העונות מתחלפות לבד: מאוקטובר הדשבורד מתייחס לעונה החדשה כעונה הנוכחית.</p>
+      <p>תהליך GitHub Actions מריץ את שלבים 1 עד 3 כל יום, אחרי שמשחקי החוף המערבי נגמרים, ושומר את הנתונים החדשים. בפאנל הצד מופיע מתי זה קרה לאחרונה, ובלוח הראשי כתוב עד כמה כל חלק עדכני. העונות מתחלפות לבד: מאוקטובר הדשבורד מתייחס לעונה החדשה כעונה הנוכחית.</p>
 
       <h3>על מה כל עמוד עונה</h3>
       <ul>
-        <li><b>לוח ראשי</b>: איך הוא עושה העונה לעומת העונה שעברה? שמונה כרטיסי עונה עם השינוי, ואחריהם גרף משחק-אחר-משחק לכל אחת משלוש העונות האחרונות.</li>
+        <li><b>לוח ראשי</b>: איך הוא עושה העונה לעומת העונה שעברה? שמונה כרטיסי עונה עם השינוי, הממוצע המצטבר מול העונה שעברה באותו מספר משחקים, ואחריהם גרף משחק-אחר-משחק לכל אחת משלוש העונות האחרונות.</li>
         <li><b>ניתוח קריירה</b>: איך התפקיד והיעילות שלו גדלו? נתונים למשחק, ל-36 דקות, שיעור שימוש ואחוז קליעה אמיתי לפי עונה.</li>
         <li><b>מגמות בליגה</b>: הקשר מכל הליגה, למשל כמה כל התקפה תלויה בכוכב שלה ומי מוביל ביצירת שלשות, סחיטת עבירות וחדירות.</li>
         <li><b>נתונים גולמיים</b>: טבלת הקריירה המלאה, ומציג מגמות לכל מדד.</li>
-        <li><b>מפות זריקה</b>: מאיפה הוא זורק וכמה טוב, כזריקות בודדות או כ-14 אזורים צבועים לפי אחוז קליעה, עם מצב השוואה בין שתי עונות.</li>
-        <li><b>מחקר: צלילה לעומק</b>: האם הוא אולסטאר? הנתונים הנוכחיים שלו מול רף קבוע של אולסטארי 2024-25 ומול אותם אולסטארים העונה: אחוזונים ושורה תחתונה, גרפי פיזור עם תמונות, טבלת דירוג, פרופיל רדאר והערכה של התפוקה ההתקפית הכוללת.</li>
+        <li><b>מפות זריקה</b>: מאיפה הוא זורק וכמה טוב, כזריקות בודדות או כ-12 אזורים צבועים לפי אחוז קליעה, עם מצב השוואה בין שתי עונות.</li>
+        <li><b>מחקר: צלילה לעומק</b>: האם הוא אולסטאר? הנתונים הנוכחיים שלו מול רף קבוע של אולסטארי 2024-25 ומול הנתונים העדכניים של אותם אולסטארים: אחוזונים ושורה תחתונה, גרפי פיזור עם תמונות, טבלת דירוג, פרופיל רדאר והערכה של התפוקה ההתקפית הכוללת.</li>
       </ul>
 
       <h3>המדדים</h3>
@@ -343,7 +379,7 @@ const I18N_BLOCKS = {
         <dt>TS%</dt><dd>אחוז קליעה אמיתי: נקודות ÷ (2 × (ניסיונות מהשדה + 0.44 × ניסיונות עונשין)). מספר אחד ליעילות קליעה שמזכה שלשות וזריקות עונשין. ממוצע הליגה בערך 58%.</dd>
         <dt>אחוזון</dt><dd>החלק מקבוצת האולסטארים שהשחקן עוקף בנתון מסוים. השורה התחתונה היא ממוצע אחוזוני הקליעה, הריבאונד והמסירה.</dd>
         <dt>נקודות שיצר</dt><dd>אסיסטים × 2.3, הערכה מקובלת וגסה לנקודות שמסירה מובילה אליהן (רוב האסיסטים מובילים לשתיים, חלקם לשלוש).</dd>
-        <dt>14 אזורים</dt><dd>אזורי הזריקה הרשמיים של ה-NBA (אזור מוגבל, צבע, חמישה אזורי חצי מרחק, שתי פינות ושלושה אזורים מעל הקשת) מצוירים כמצולעים על המגרש.</dd>
+        <dt>12 אזורים</dt><dd>אזורי הזריקה הרשמיים של ה-NBA (אזור מוגבל, צבע, חמישה אזורי חצי מרחק, שתי פינות ושלושה אזורים מעל הקשת) מצוירים כמצולעים על המגרש.</dd>
       </dl>
 
       <h3>טכנולוגיות</h3>
@@ -352,7 +388,7 @@ const I18N_BLOCKS = {
       <h3>מגבלות שכדאי להכיר</h3>
       <ul>
         <li>המספרים עדכניים לפי ההרצה היומית האחרונה, לא בזמן אמת במהלך משחק.</li>
-        <li>ממשקי המעקב של הליגה (חדירות, מסירות) נכשלים לפעמים משרתי ענן; כשזה קורה החלק הזה נשאר ריק עד הרצה מוצלחת.</li>
+        <li>טבלאות של כל הליגה (חדירות, מסירות, נתוני האולסטארים) מגיעות רק מהשירות של ה-NBA. כל עוד הוא לא עונה, האתר שומר על הטבלה התקינה האחרונה וכותב לידה את העונה שלה.</li>
         <li>גרף ה״מה אם״ משתמש במספרי ייחוס קבועים לדני וללוקה; הוא ממחיש את השפעת שיעור השימוש ולא עוקב אחרי נתונים חיים.</li>
       </ul>`,
 
@@ -384,23 +420,15 @@ const I18N_BLOCKS = {
       </div>`,
 
     scouting_deni_avdija: `
-      <h4>ניתוח: התפקיד המורחב</h4>
-      <p><b>תוצאות ראשונות (11/26):</b> הדבר המרשים ביותר בעונת הפריצה של אבדיה הוא היכולת שלו להגדיל את התפוקה כך שתתאים לתפקיד המורחב.</p>
+      <h4>תפקיד שגדל כל שנה</h4>
+      <p>בשש העונות המלאות שלו, שיעור השימוש של אבדיה עלה מ-<b>11.8%</b> ב-2020-21 ל-<b>28.5%</b> ב-2025-26, והנקודות למשחק עלו מ-6.3 ל-24.2. היעילות לא נפלה עם הנפח: אחוז הקליעה האמיתי היה 51.5% בעונה הראשונה, 60.5% ב-2024-25 ו-60.0% ב-2025-26.</p>
+      <h4>מה השתנה ב-2025-26</h4>
       <ul>
-        <li><b>נפח פיק-אנד-רול:</b> אבדיה כבר רשם יותר פוזשנים כמוביל פיק-אנד-רול מאשר בעונות 2 או 3 המלאות שלו.</li>
-        <li><b>חדירות ברמת עילית:</b> הוא מנצל עד הסוף את הפיזיות שלו. אף אחד בליגה לא חודר יותר ממנו, ומעטים מוסרים מתוך חדירה בתדירות גבוהה יותר.</li>
-        <li><b>קצב הגעה לקו:</b> המהירות שלו בירידה לסל וה״חדירות הבלתי פוסקות״ מביאות אותו לקו העונשין בקצב שדומה לזה של <b>שיי גילג׳ס-אלכסנדר</b>.</li>
+        <li><b>חדירות:</b> 19.4 למשחק, הכי הרבה בליגה, לפני ג׳יילן בראון (19.1) ושיי גילג׳ס-אלכסנדר (18.8).</li>
+        <li><b>זריקות עונשין:</b> 9.2 ניסיונות למשחק לעומת 5.2 בעונה שלפני. הוא קלע 489, מקום שלישי בליגה.</li>
+        <li><b>יצירה:</b> 6.7 אסיסטים למשחק לעומת 3.9.</li>
       </ul>
-      <h4>התכונה המגדירה: מתפרצת של איש אחד</h4>
-      <p>אבדיה הפך למתפרצת אמינה של איש אחד. הוא טוב באותה מידה בסיום במהירות מלאה ובהחלפת הילוכים (יורו-סטפ או מכת כתף) כדי להזיז את המגנים.</p>
-      <blockquote>״הסימן האופטימי ביותר לעלייה של אבדיה הוא אולי היכולת שלו לסחוט מגע. לאבדיה היה אחד משיעורי ניסיונות העונשין הגבוהים בליגה... השחקנים היחידים שאינם גבוהים בקבוצה הזו היו <b>ג׳ימי באטלר</b> ו<b>ג׳יימס הארדן</b>.״</blockquote>
-      <h4>ארכיטיפ NBA מודרני: הכנף הרב-ממדי</h4>
-      <p>כנפיים רב-ממדיים הם הדם של המשחק המודרני. אבדיה הוא השקעה עתירת סיכוי שמשתלמת:</p>
-      <ul>
-        <li><b>צמיחה:</b> התקדמות הדרגתית לאורך הקריירה, עם פריצות בשנים 4 ו-5.</li>
-        <li><b>בסיס:</b> הראייה והכדרור שלו הם מה שהפנה אליו תשומת לב; ההגנה וחוש הריבאונד החזיקו אותו על המגרש מספיק זמן כדי לראות את פירות העבודה.</li>
-      </ul>`,
+      <p>המספרים האלה מגיעים מהנתונים ששמורים בפרויקט הזה (עמודי הקריירה, מגמות הליגה ומובילי העונשין).</p>`,
 
-    scouting_default: `<p>הערות הסקאוטינג על השחקן הזה עדיין נכתבות. כדאי לחזור כשיותר מהעונה יהיה מאחורינו. בינתיים, עמודי הלוח הראשי וניתוח הקריירה עוקבים אחרי המגמות שלו למשחק בזמן שהן קורות.</p>`,
   },
 };

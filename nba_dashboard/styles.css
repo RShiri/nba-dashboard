@@ -74,6 +74,8 @@ h1, h2, h3, h4 { font-family: var(--font); color: var(--ink); margin: 0 0 10px; 
 h1 { font-size: clamp(26px, 3.4vw, 38px); }
 h3 { font-size: 20px; margin-top: 6px; }
 h4 { font-size: 16px; }
+h2.h3 { font-size: 20px; margin-top: 6px; }
+html[data-style="a"] h2.h3 { font-size: 24px; }
 html[data-style="a"] h1 { font-size: clamp(32px, 4.2vw, 50px); line-height: .92; }
 html[data-style="a"] h3 { font-size: 24px; }
 html[data-style="c"] main h1::before { content: "// "; color: var(--c); }
@@ -182,6 +184,23 @@ html[data-style="a"] .chart-panel { border: none; clip-path: var(--chamfer); }
 .court-plot { width: 100%; max-width: 640px; aspect-ratio: 500 / 520; }
 .square-plot { width: 100%; max-width: 760px; aspect-ratio: 1 / 1; }
 
+/* same point last season */
+.pace { margin-bottom: 26px; }
+.pace .tabs { margin: 0 0 12px; }
+.pace-line { max-width: 70ch; font-size: 16.5px; line-height: 1.5; }
+.pace .section-note { margin-top: 8px; }
+
+/* how fresh each number is */
+.fresh { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+.fresh-list { list-style: none; margin: 0 0 12px; padding: 0; max-width: 760px; }
+.fresh-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) max-content; gap: 4px 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.fresh-k { color: var(--ink); font-weight: 600; }
+.fresh-s { font-size: 13px; font-weight: 600; }
+.fresh-s::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 7px; background: currentColor; }
+.fresh-s.ok { color: var(--good); }
+.fresh-s.old { color: var(--warn); }
+.fresh-s.old::before { background: none; border: 2px solid currentColor; }
+
 table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.data-table th, table.data-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: start; white-space: nowrap; }
 table.data-table td.n, table.data-table th.n { text-align: end; font-family: var(--font); font-variant-numeric: tabular-nums; }
@@ -281,6 +300,8 @@ dl.glossary dd { margin: 0; font-size: 14px; }
   .pipeline { grid-template-columns: minmax(0, 1fr); }
   .about-grid { grid-template-columns: minmax(0, 1fr); }
   dl.glossary { grid-template-columns: minmax(0, 1fr); }
+  .fresh-list li { grid-template-columns: minmax(0, 1fr) max-content; }
+  .fresh-v { grid-row: 2; grid-column: 1 / -1; }
   .control select { min-width: 0; width: 100%; }
   .controls-row .control { flex: 1 1 140px; }
 }

@@ -4,7 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Israeli NBA Analytics - Ram Shiri</title>
-  <meta name="description" content="Daily-updated analytics for every Israeli NBA player: game logs, career trends, shot maps and an All-Star comparison lab. Built by Ram Shiri." />
+  <link rel="canonical" href="https://rshiri.github.io/nba-dashboard/nba_dashboard/index.html" />
+  <link rel="icon" href="https://rshiri.github.io/assets/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Israeli NBA Analytics" />
+  <meta property="og:description" content="Deni Avdija, Ben Saraf, Danny Wolf and Emanuel Sharp: game logs, shot maps, career trends and an All-Star comparison, refreshed every day." />
+  <meta property="og:url" content="https://rshiri.github.io/nba-dashboard/nba_dashboard/index.html" />
+  <meta property="og:image" content="https://rshiri.github.io/nba-dashboard/nba_dashboard/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Shot map of Deni Avdija's season, made and missed shots on a half court" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="description" content="Analytics for the Israeli NBA players, refreshed every day: game logs, career trends, shot maps and an All-Star comparison. Built by Ram Shiri." />
   <meta name="theme-color" content="#050b14" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +31,10 @@
     h.setAttribute("data-style", s); h.setAttribute("lang", l); h.setAttribute("dir", l === "he" ? "rtl" : "ltr");
   })();</script>
   <link rel="stylesheet" href="styles.css" />
-  <script src="vendor/plotly.min.js"></script>
+  <!-- i18n.js and app.js first: the numbers appear while the 4.5 MB chart library is still on its way -->
+  <script defer src="i18n.js"></script>
+  <script defer src="app.js"></script>
+  <script async id="plotly-js" src="vendor/plotly.min.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#page-content" data-i18n="skip">Skip to content</a>
@@ -55,10 +69,8 @@
 
     <main id="page-content" tabindex="-1">
       <p class="muted">Loading&hellip;</p>
+      <noscript><p>This dashboard draws its charts with JavaScript. The data is in the repository as JSON: <a href="https://github.com/RShiri/nba-dashboard/tree/master/nba_dashboard/data">nba_dashboard/data</a>.</p></noscript>
     </main>
   </div>
-
-  <script src="i18n.js"></script>
-  <script src="app.js"></script>
 </body>
 </html>
