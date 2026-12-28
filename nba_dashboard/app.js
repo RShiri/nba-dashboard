@@ -103,7 +103,7 @@ function baseLayout(overrides) {
   if (o.yaxis2) layout.yaxis2 = axis(T, Object.assign({ showgrid: false }, o.yaxis2));
   if (o.title) {
     const title = typeof o.title === "string" ? { text: o.title } : o.title;
-    layout.title = Object.assign({ x: 0.02, xanchor: "left", font: { family: T.font, color: T.ink, size: T.style === "a" ? 19 : 15 } }, title);
+    layout.title = Object.assign({ x: 0.02, xanchor: "left", font: { family: T.font, color: T.ink, size: T.style !== "c" ? 19 : 15 } }, title);
   }
   return layout;
 }
@@ -652,7 +652,7 @@ function renderLeague() {
 // -----------------------------
 function courtShapes(T) {
   const c = T.court;
-  const hoop = T.style === "a" ? T.accent : "#ec7607";
+  const hoop = T.style !== "c" ? T.accent : "#ec7607";
   return [
     { type: "rect", x0: -250, y0: -47.5, x1: 250, y1: 422.5, line: { color: c, width: 2 } },
     { type: "rect", x0: -80, y0: -47.5, x1: 80, y1: 142.5, line: { color: c, width: 2 } },

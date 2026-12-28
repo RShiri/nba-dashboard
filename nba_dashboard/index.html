@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-style="c">
+<html lang="en" dir="ltr" data-style="d" data-rs-styles="c a d">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,18 +16,18 @@
   <meta property="og:image:alt" content="Shot map of Deni Avdija's season, made and missed shots on a half court" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="description" content="Analytics for the Israeli NBA players, refreshed every day: game logs, career trends, shot maps and an All-Star comparison. Built by Ram Shiri." />
-  <meta name="theme-color" content="#050b14" />
+  <meta name="theme-color" content="#11140f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,900&display=swap" rel="stylesheet" />
-  <!-- shared portfolio kit: the RAM/SHIRI bar with All projects, About, EN/HE and Style C/A,
+  <!-- shared portfolio kit: the RAM/SHIRI bar with All projects, About, EN/HE and Style C/A/D,
        the same switches and localStorage keys (site-style, site-lang) as every project page -->
   <link rel="stylesheet" href="https://rshiri.github.io/assets/brand/brand.css" />
   <script src="https://rshiri.github.io/assets/brand/brand.js"></script>
   <script>/* mirror the kit's choice onto the attributes this dashboard's CSS uses, before first paint */
   (function () {
     var h = document.documentElement, s = h.getAttribute("data-site-style"), l = h.getAttribute("data-site-lang");
-    try { if (!s) s = localStorage.getItem("site-style") === "a" ? "a" : "c"; if (!l) l = localStorage.getItem("site-lang") === "he" ? "he" : "en"; } catch (e) { s = s || "c"; l = l || "en"; }
+    try { if (!s) { s = localStorage.getItem("site-style"); if (!/^[acd]$/.test(s)) s = "d"; } if (!l) l = localStorage.getItem("site-lang") === "he" ? "he" : "en"; } catch (e) { s = s || "d"; l = l || "en"; }
     h.setAttribute("data-style", s); h.setAttribute("lang", l); h.setAttribute("dir", l === "he" ? "rtl" : "ltr");
   })();</script>
   <link rel="stylesheet" href="styles.css" />
